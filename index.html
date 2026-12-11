@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DesiCart Pro — Amazon &amp; Markaz Style Pakistan Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-32">
+
+  <!-- Top Amazon + Markaz Style Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-20 shadow-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-amber-400 text-slate-950 font-black text-sm px-2.5 py-1 rounded-lg">DC</div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight leading-none">DesiCart Pro</h1>
+          <p id="user-label" class="text-[11px] text-amber-300 mt-0.5">Guest Mode</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button type="button" onclick="switchTab('shop')" id="tab-shop" class="bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg">Shop</button>
+        <button type="button" onclick="switchTab('cart')" id="tab-cart" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+          Cart (<span id="top-cart-count">0</span>)
+        </button>
+        <button type="button" onclick="switchTab('orders')" id="tab-orders" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg">
+          Orders (<span id="order-count">0</span>)
+        </button>
+        <button type="button" onclick="switchTab('admin')" id="tab-admin" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg">Admin</button>
+        <button type="button" onclick="handleAuthClick()" id="auth-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg">Login</button>
+      </nav>
+    </div>
+
+    <!-- Amazon Style Search, Category Quick Filter & Sort Bar -->
+    <div class="bg-slate-800 px-4 py-2.5 border-t border-slate-700/70">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row gap-2">
+        <input id="search-input" type="text" oninput="renderProducts()"
+          placeholder="Search poore Pakistan store mein (Earbuds, Hoodie, Blender, Lamp, Serum, Sneakers)..."
+          class="flex-1 bg-white text-slate-900 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <button type="button" onclick="clearSearch()"
+          class="bg-slate-700 hover:bg-slate-600 text-white rounded-lg px-3 py-2 text-xs font-semibold">
+          Reset Search
+        </button>
+        <select id="sort-select" onchange="renderProducts()"
+          class="bg-slate-900 text-white border border-slate-600 rounded-lg px-3 py-2 text-xs font-semibold">
+          <option value="featured">Sort: Featured</option>
+          <option value="low-high">Price: Low to High</option>
+          <option value="high-low">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 space-y-4">
+
+    <!-- SHOP VIEW -->
+    <section id="view-shop" class="space-y-4">
+      <!-- Amazon/Markaz Hero Banner -->
+      <div class="bg-gradient-to-r from-indigo-700 via-indigo-800 to-slate-900 text-white p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-amber-400 text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded">All Pakistan COD</span>
+          <h2 class="text-base font-extrabold mt-1">Amazon Look + Markaz Reseller Profit — Poore Pakistan Ke Liye</h2>
+          <p class="text-xs text-indigo-100 mt-0.5">Apna profit margin set karein, cart mein `-` / `+` se quantity adjust karein, aur har shehar mein order bhejein.</p>
+        </div>
+        <div class="bg-white/10 rounded-xl px-3 py-2 text-xs shrink-0">
+          <span class="text-indigo-200 block text-[10px]">Nationwide Coverage</span>
+          <strong class="text-amber-300">Punjab, Sindh, KPK, Balochistan, AJK &amp; GB</strong>
+        </div>
+      </div>
+
+      <!-- Markaz Style Reseller Profit Control -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <label for="reseller-margin" class="block text-xs font-bold text-slate-800">Reseller Profit Per Item (PKR)</label>
+          <p class="text-[11px] text-slate-500">Har item ki selling price aur profit hisaab mein ye amount add hoga.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="stepMargin(-50)" class="px-2.5 py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">-</button>
+          <input id="reseller-margin" type="number" value="150" min="0" step="50" oninput="renderProducts()"
+            class="w-24 border border-slate-300 rounded-xl px-3 py-2 text-sm font-extrabold text-indigo-700 text-center" />
+          <button type="button" onclick="stepMargin(50)" class="px-2.5 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-extrabold">+</button>
+          <button type="button" onclick="setQuickMargin(100)" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">+100</button>
+          <button type="button" onclick="setQuickMargin(250)" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">+250</button>
+          <button type="button" onclick="setQuickMargin(500)" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">+500</button>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+        <div id="category-bar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- DEDICATED CART VIEW (With - / + Quantity & Item Remove) -->
+    <section id="view-cart" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Your Shopping Cart</h2>
+          <p class="text-xs text-slate-500">Har item ki quantity `-` aur `+` se kam/zyada karein ya single item hatayein.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="switchTab('shop')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-xl text-xs">
+            + More Items
+          </button>
+          <button type="button" onclick="clearCart()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-3 py-2 rounded-xl text-xs">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <div id="cart-items-list" class="space-y-3"></div>
+
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+        <div class="flex justify-between text-xs text-slate-600">
+          <span>Items Subtotal (incl. Margin):</span>
+          <strong id="cart-subtotal" class="text-slate-900">PKR 0</strong>
+        </div>
+        <div class="flex justify-between text-xs text-slate-600">
+          <span>Delivery Charges:</span>
+          <strong id="cart-delivery" class="text-slate-900">PKR 0</strong>
+        </div>
+        <div class="flex justify-between text-xs text-emerald-700">
+          <span>Estimated Reseller Profit:</span>
+          <strong id="cart-profit" class="text-emerald-700">PKR 0</strong>
+        </div>
+        <div class="flex justify-between text-sm font-extrabold text-indigo-700 pt-2 border-t border-slate-100">
+          <span>Grand Total (COD):</span>
+          <span id="cart-grand-total">PKR 0</span>
+        </div>
+        <button type="button" onclick="openCheckout()" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs">
+          Proceed to All-Pakistan Checkout
+        </button>
+      </div>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-800">Placed Orders</h2>
+          <p id="profit-summary" class="text-xs font-bold text-emerald-700">Total Reseller Profit: PKR 0</p>
+        </div>
+        <button type="button" onclick="syncCloudData()" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg">
+          Refresh Cloud Data
+        </button>
+      </div>
+      <p id="orders-notice" class="text-xs font-semibold text-indigo-700"></p>
+      <div id="orders-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-base font-extrabold text-slate-800">Add New Wholesale Product</h2>
+        <input id="new-name" type="text" placeholder="Product Name (e.g. Smart Watch Ultra)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        <select id="new-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+          <option value="Electronics">Electronics</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Home">Home</option>
+          <option value="Beauty">Beauty</option>
+        </select>
+        <input id="new-image" type="url" placeholder="Image URL (optional - blank chhor sakte hain)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="new-base" type="number" placeholder="Wholesale Price (PKR)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <input id="new-delivery" type="number" placeholder="Delivery Fee (PKR)" value="200" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <button type="button" onclick="addProduct()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2.5 rounded-xl text-xs">
+          Add Product to Catalog
+        </button>
+        <p id="admin-msg" class="text-xs font-semibold text-emerald-700"></p>
+      </div>
+    </section>
+
+  </main>
+  <!-- Sticky Bottom Bar (With Quick - / + / View Cart / Checkout) -->
+  <div class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 shadow-lg z-20">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div>
+        <p class="text-[11px] text-slate-500">Cart Total (incl. Delivery)</p>
+        <p id="cart-total" class="text-base font-extrabold text-indigo-700">PKR 0</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('cart')" class="bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold px-3 py-2.5 rounded-xl text-xs">
+          View Cart (<span id="cart-count">0</span>)
+        </button>
+        <button type="button" onclick="openCheckout()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+          Checkout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal (With - / + Quantity Before Adding) -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-30">
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-xl space-y-3">
+      <img id="detail-img" src="" alt="Product" class="w-full h-48 object-cover bg-slate-200" />
+      <div class="p-4 space-y-2">
+        <span id="detail-cat" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700"></span>
+        <h3 id="detail-name" class="text-base font-extrabold text-slate-900"></h3>
+        <p id="detail-breakdown" class="text-xs text-slate-600"></p>
+        <p id="detail-price" class="text-sm font-extrabold text-indigo-700"></p>
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-xs font-bold text-slate-700">Quantity:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeDetailQty(-1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold text-sm">-</button>
+            <span id="detail-qty" class="w-7 text-center font-extrabold text-sm">1</span>
+            <button type="button" onclick="changeDetailQty(1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold text-sm">+</button>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-3">
+          <button type="button" onclick="closeDetailModal()" class="flex-1 bg-slate-200 py-2.5 rounded-xl text-xs font-bold">Close</button>
+          <button type="button" onclick="addDetailToCart()" class="flex-1 bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-bold">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login / Sign Up Modal -->
+  <div id="login-box" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-30">
+    <div class="bg-white w-full max-w-sm p-4 rounded-2xl space-y-2.5 shadow-xl">
+      <h3 class="font-bold text-sm text-slate-900">Reseller Login / Sign Up</h3>
+      <input id="email-inp" type="email" placeholder="Email Address" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+      <input id="pass-inp" type="password" placeholder="Password (min 6 chars)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+      <p id="auth-err" class="text-xs text-rose-600 font-semibold"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeLogin()" class="flex-1 bg-slate-200 py-2 rounded-xl text-xs font-semibold">Close</button>
+        <button type="button" onclick="doSignup()" class="flex-1 bg-indigo-100 text-indigo-800 py-2 rounded-xl text-xs font-bold">Sign Up</button>
+        <button type="button" onclick="doLogin()" class="flex-1 bg-indigo-700 text-white py-2 rounded-xl text-xs font-bold">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Pakistan Checkout Modal -->
+  <div id="checkout-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-30">
+    <div class="bg-white w-full max-w-md p-5 rounded-2xl space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
+      <h3 class="font-extrabold text-sm text-slate-900">Cash on Delivery — All Pakistan</h3>
+      <input id="cust-name" type="text" placeholder="Customer Full Name" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+      <input id="cust-phone" type="tel" placeholder="Phone Number (e.g. 0300-1234567)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Shehar / City Select Karein (Poore Pakistan)</label>
+        <select id="cust-city" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+      </div>
+
+      <input id="cust-city-custom" type="text" placeholder="Agar aapka shehar/qasba list mein nahi to yahan likhein"
+        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+
+      <textarea id="cust-address" rows="2" placeholder="House/Street, Sector/Mohalla, Landmark"
+        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+
+      <p id="checkout-status" class="text-xs font-semibold text-indigo-700"></p>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeCheckout()" class="px-4 py-2 rounded-xl text-xs bg-slate-200 text-slate-800 font-semibold">Cancel</button>
+        <button type="button" onclick="sendOrder()" class="px-4 py-2 rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Confirm Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var API_KEY = "AIzaSyC_9mlxm-041CCP8RKjryUVDB_p6XeaA_U";
+    var PROJECT_ID = "desicart-pro";
+    var FIRESTORE_BASE = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents";
+
+    var pakistanCities = [
+      "Muzaffarabad", "Mirpur (AJK)", "Rawalakot", "Kotli (AJK)", "Bhimber", "Bagh (AJK)",
+      "Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan",
+      "Peshawar", "Quetta", "Sialkot", "Gujranwala", "Gujrat", "Bahawalpur",
+      "Sargodha", "Sukkur", "Hyderabad", "Abbottabad", "Wah Cantt", "Mardan",
+      "Mingora (Swat)", "Kohat", "Dera Ghazi Khan", "Rahim Yar Khan", "Sahiwal",
+      "Okara", "Jhelum", "Chakwal", "Attock", "Mianwali", "Vehari", "Kasur",
+      "Sheikhupura", "Hafizabad", "Mandi Bahauddin", "Narowal", "Khushab",
+      "Jhang", "Toba Tek Singh", "Khanewal", "Lodhran", "Bahawalnagar",
+      "Muzaffargarh", "Layyah", "Rajanpur", "Dera Ismail Khan", "Bannu",
+      "Charsadda", "Nowshera", "Mansehra", "Haripur", "Swabi", "Chitral",
+      "Gilgit", "Skardu", "Hunza", "Turbat", "Gwadar", "Khuzdar",
+      "Chaman", "Zhob", "Larkana", "Nawabshah", "Mirpur Khas", "Jacobabad",
+      "Khairpur", "Dadu", "Thatta", "Badin"
+    ];
+
+    var categories = ["All", "Electronics", "Fashion", "Home", "Beauty"];
+    var selectedCategory = "All";
+    var fallbackImage = "https://via.placeholder.com/400x260?text=DesiCart+Pro";
+
+    var defaultProducts = [
+      {
+        id: 1,
+        name: "Wireless Earbuds Pro",
+        category: "Electronics",
+        image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&auto=format&fit=crop",
+        basePrice: 1450,
+        deliveryFee: 200
+      },
+      {
+        id: 2,
+        name: "Cotton Hoodie (Unisex)",
+        category: "Fashion",
+        image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&auto=format&fit=crop",
+        basePrice: 1800,
+        deliveryFee: 250
+      },
+      {
+        id: 3,
+        name: "Mini Portable Blender",
+        category: "Home",
+        image: "https://images.unsplash.com/photo-1570222094114-d054a817e56b?w=500&auto=format&fit=crop",
+        basePrice: 1600,
+        deliveryFee: 200
+      },
+      {
+        id: 4,
+        name: "LED Desk Lamp",
+        category: "Electronics",
+        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&auto=format&fit=crop",
+        basePrice: 1100,
+        deliveryFee: 200
+      },
+      {
+        id: 5,
+        name: "Vitamin C Glow Serum",
+        category: "Beauty",
+        image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500&auto=format&fit=crop",
+        basePrice: 950,
+        deliveryFee: 180
+      },
+      {
+        id: 6,
+        name: "Classic Leather Sneakers",
+        category: "Fashion",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop",
+        basePrice: 2400,
+        deliveryFee: 250
+      }
+    ];
+
+    var products = defaultProducts.slice();
+    var orders = [];
+    var cart = [];
+    var currentEmail = "";
+    var activeDetailProductId = null;
+    var activeDetailQty = 1;
+
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function trimStr(str) {
+      return String(str || "").replace(/^\s+|\s+$/g, "");
+    }
+
+    try {
+      var savedProds = localStorage.getItem("dc_pro_products_v5");
+      if (savedProds) {
+        var parsedProds = JSON.parse(savedProds);
+        if (parsedProds && parsedProds.length) products = parsedProds;
+      }
+      var savedOrds = localStorage.getItem("dc_pro_orders_v5");
+      if (savedOrds) {
+        var parsedOrds = JSON.parse(savedOrds);
+        if (parsedOrds && parsedOrds.length) orders = parsedOrds;
+      }
+      var savedCart = localStorage.getItem("dc_pro_cart_v5");
+      if (savedCart) {
+        var parsedCart = JSON.parse(savedCart);
+        if (parsedCart && parsedCart.length) cart = parsedCart;
+      }
+      currentEmail = localStorage.getItem("dc_email") || "";
+    } catch (e) {}
+
+    function saveLocal() {
+      try {
+        localStorage.setItem("dc_pro_products_v5", JSON.stringify(products));
+        localStorage.setItem("dc_pro_orders_v5", JSON.stringify(orders));
+        localStorage.setItem("dc_pro_cart_v5", JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function populateCities() {
+      var sel = document.getElementById("cust-city");
+      if (!sel) return;
+      var html = "";
+      for (var i = 0; i < pakistanCities.length; i++) {
+        var c = escHtml(pakistanCities[i]);
+        html += '<option value="' + c + '">' + c + "</option>";
+      }
+      sel.innerHTML = html;
+    }
+
+    function refreshHeader() {
+      var lbl = document.getElementById("user-label");
+      var btn = document.getElementById("auth-btn");
+      var cnt = document.getElementById("order-count");
+      if (lbl) lbl.textContent = currentEmail ? ("Logged in: " + currentEmail) : "Guest Mode";
+      if (btn) btn.textContent = currentEmail ? "Logout" : "Login";
+      if (cnt) cnt.textContent = String(orders.length);
+    }
+
+    function handleAuthClick() {
+      if (currentEmail) {
+        currentEmail = "";
+        try { localStorage.removeItem("dc_email"); } catch (e) {}
+        refreshHeader();
+        return;
+      }
+      var errEl = document.getElementById("auth-err");
+      var box = document.getElementById("login-box");
+      if (errEl) errEl.textContent = "";
+      if (box) {
+        box.className = "fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-30";
+      }
+    }
+
+    function closeLogin() {
+      var box = document.getElementById("login-box");
+      if (box) box.className = "fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-30";
+    }
+
+    function authCall(mode) {
+      var emailEl = document.getElementById("email-inp");
+      var passEl = document.getElementById("pass-inp");
+      var errEl = document.getElementById("auth-err");
+      var email = trimStr(emailEl ? emailEl.value : "");
+      var password = trimStr(passEl ? passEl.value : "");
+
+      if (!email || password.length < 6) {
+        if (errEl) errEl.textContent = "Email aur kam se kam 6 letters ka password likhein.";
+        return;
+      }
+      if (errEl) errEl.textContent = "Please wait...";
+
+      var endpoint = mode === "signup" ? "accounts:signUp" : "accounts:signInWithPassword";
+      fetch("https://identitytoolkit.googleapis.com/v1/" + endpoint + "?key=" + encodeURIComponent(API_KEY), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+      })
+      .then(function(r) {
+        return r.json().then(function(d) { return { ok: r.ok, d: d }; });
+      })
+      .then(function(res) {
+        if (!res.ok) {
+          var msg = "Auth failed";
+          if (res.d && res.d.error && res.d.error.message) msg = res.d.error.message;
+          if (errEl) errEl.textContent = msg;
+          return;
+        }
+        currentEmail = (res.d && res.d.email) ? res.d.email : email;
+        try { localStorage.setItem("dc_email", currentEmail); } catch (e) {}
+        refreshHeader();
+        closeLogin();
+      })
+      .catch(function(e) {
+        if (errEl) errEl.textContent = "Network/Error: " + e.message;
+      });
+    }
+
+    function doSignup() { authCall("signup"); }
+    function doLogin() { authCall("login"); }
+    function getMargin() {
+      var el = document.getElementById("reseller-margin");
+      var n = el ? parseInt(el.value, 10) : 0;
+      if (isNaN(n) || n < 0) return 0;
+      return n;
+    }
+
+    function stepMargin(delta) {
+      var next = getMargin() + Number(delta || 0);
+      if (next < 0) next = 0;
+      var el = document.getElementById("reseller-margin");
+      if (el) el.value = String(next);
+      renderProducts();
+      renderCartView();
+      refreshCartBar();
+    }
+
+    function setQuickMargin(val) {
+      var el = document.getElementById("reseller-margin");
+      if (el) el.value = String(val);
+      renderProducts();
+      renderCartView();
+      refreshCartBar();
+    }
+
+    function clearSearch() {
+      var inp = document.getElementById("search-input");
+      if (inp) inp.value = "";
+      selectedCategory = "All";
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderCategories() {
+      var bar = document.getElementById("category-bar");
+      if (!bar) return;
+      var html = "";
+      for (var i = 0; i < categories.length; i++) {
+        var cat = categories[i];
+        var active = cat === selectedCategory;
+        var cls = active
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-700 text-white"
+          : "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        html += '<button type="button" onclick="selectCategory(\'' + escHtml(cat) + '\')" class="' + cls + '">' + escHtml(cat) + "</button>";
+      }
+      bar.innerHTML = html;
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      var margin = getMargin();
+      var searchEl = document.getElementById("search-input");
+      var sortEl = document.getElementById("sort-select");
+      var list = document.getElementById("product-list");
+      if (!list) return;
+
+      var q = trimStr(searchEl ? searchEl.value : "").toLowerCase();
+      var sortBy = sortEl ? sortEl.value : "featured";
+
+      var filtered = [];
+      for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        var matchCat = (selectedCategory === "All") || (p.category === selectedCategory);
+        var nameLow = String(p.name || "").toLowerCase();
+        var catLow = String(p.category || "").toLowerCase();
+        var matchText = !q || nameLow.indexOf(q) !== -1 || catLow.indexOf(q) !== -1;
+        if (matchCat && matchText) filtered.push(p);
+      }
+
+      if (sortBy === "low-high") {
+        filtered.sort(function(a, b) {
+          return (Number(a.basePrice || 0) + margin) - (Number(b.basePrice || 0) + margin);
+        });
+      } else if (sortBy === "high-low") {
+        filtered.sort(function(a, b) {
+          return (Number(b.basePrice || 0) + margin) - (Number(a.basePrice || 0) + margin);
+        });
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="bg-white p-5 rounded-2xl border border-slate-200 text-xs text-slate-500 col-span-full">Koi product nahi mila.</div>';
+        return;
+      }
+
+      var html = "";
+      for (var j = 0; j < filtered.length; j++) {
+        var item = filtered[j];
+        var base = Number(item.basePrice || 0);
+        var del = Number(item.deliveryFee || 200);
+        var sell = base + margin;
+        var img = item.image ? item.image : fallbackImage;
+        var safeName = escHtml(item.name);
+        var safeCat = escHtml(item.category || "General");
+        var safeImg = escHtml(img);
+
+        html += '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">';
+        html += '  <div onclick="openDetailModal(' + Number(item.id) + ')" class="cursor-pointer">';
+        html += '    <img src="' + safeImg + '" alt="' + safeName + '" onerror="this.src=\'' + fallbackImage + '\'" class="w-full h-40 object-cover bg-slate-200" />';
+        html += '    <div class="p-3.5 space-y-1">';
+        html += '      <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">' + safeCat + "</span>";
+        html += '      <h3 class="font-bold text-sm text-slate-900">' + safeName + "</h3>";
+        html += '      <p class="text-[11px] text-slate-500">Wholesale: PKR ' + base + " + Profit: PKR " + margin + "</p>";
+        html += '      <p class="text-[11px] text-slate-500">Delivery: PKR ' + del + "</p>";
+        html += '    </div>';
+        html += '  </div>';
+        html += '  <div class="px-3.5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">';
+        html += '    <div><span class="text-[10px] text-slate-400 block">Sell Price</span><strong class="text-sm font-extrabold text-indigo-700">PKR ' + sell + "</strong></div>";
+        html += '    <button type="button" onclick="addToCart(' + Number(item.id) + ', 1)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Add to Cart</button>';
+        html += '  </div>';
+        html += "</div>";
+      }
+      list.innerHTML = html;
+    }
+
+    function openDetailModal(productId) {
+      var prod = null;
+      for (var i = 0; i < products.length; i++) {
+        if (Number(products[i].id) === Number(productId)) {
+          prod = products[i];
+          break;
+        }
+      }
+      if (!prod) return;
+      activeDetailProductId = Number(prod.id);
+      activeDetailQty = 1;
+      updateDetailModalText(prod);
+      var mod = document.getElementById("detail-modal");
+      if (mod) mod.className = "fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-30";
+    }
+
+    function updateDetailModalText(prod) {
+      if (!prod) return;
+      var margin = getMargin();
+      var base = Number(prod.basePrice || 0);
+      var del = Number(prod.deliveryFee || 200);
+      var sell = base + margin;
+      var qty = Math.max(1, Number(activeDetailQty || 1));
+      var imgEl = document.getElementById("detail-img");
+      var catEl = document.getElementById("detail-cat");
+      var nameEl = document.getElementById("detail-name");
+      var brkEl = document.getElementById("detail-breakdown");
+      var prcEl = document.getElementById("detail-price");
+      var qtyEl = document.getElementById("detail-qty");
+
+      if (imgEl) {
+        imgEl.src = prod.image ? prod.image : fallbackImage;
+        imgEl.onerror = function() { this.src = fallbackImage; };
+      }
+      if (catEl) catEl.textContent = prod.category || "General";
+      if (nameEl) nameEl.textContent = prod.name || "Product";
+      if (brkEl) brkEl.textContent = "Wholesale: PKR " + base + " | Profit/Item: PKR " + margin + " | Delivery/Item: PKR " + del;
+      if (prcEl) prcEl.textContent = "Total (" + qty + "x): PKR " + ((sell + del) * qty);
+      if (qtyEl) qtyEl.textContent = String(qty);
+    }
+
+    function changeDetailQty(delta) {
+      activeDetailQty = Math.max(1, Number(activeDetailQty || 1) + Number(delta || 0));
+      for (var i = 0; i < products.length; i++) {
+        if (Number(products[i].id) === Number(activeDetailProductId)) {
+          updateDetailModalText(products[i]);
+          break;
+        }
+      }
+    }
+
+    function closeDetailModal() {
+      var mod = document.getElementById("detail-modal");
+      if (mod) mod.className = "fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-30";
+      activeDetailProductId = null;
+      activeDetailQty = 1;
+    }
+
+    function addDetailToCart() {
+      if (activeDetailProductId !== null) {
+        addToCart(activeDetailProductId, activeDetailQty || 1);
+      }
+      closeDetailModal();
+    }
+
+    function addToCart(productId, qtyToAdd) {
+      var addQty = Math.max(1, Number(qtyToAdd || 1));
+      var found = false;
+      for (var i = 0; i < cart.length; i++) {
+        if (Number(cart[i].productId) === Number(productId)) {
+          cart[i].qty = Number(cart[i].qty || 1) + addQty;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        cart.push({ productId: Number(productId), qty: addQty });
+      }
+      saveLocal();
+      refreshCartBar();
+      renderCartView();
+    }
+
+    function changeCartQty(index, delta) {
+      var item = cart[index];
+      if (!item) return;
+      var nextQty = Number(item.qty || 1) + Number(delta || 0);
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        item.qty = nextQty;
+      }
+      saveLocal();
+      refreshCartBar();
+      renderCartView();
+    }
+
+    function removeCartItem(index) {
+      if (index < 0 || index >= cart.length) return;
+      cart.splice(index, 1);
+      saveLocal();
+      refreshCartBar();
+      renderCartView();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveLocal();
+      refreshCartBar();
+      renderCartView();
+    }
+
+    function computeCartTotals() {
+      var margin = getMargin();
+      var subtotal = 0;
+      var deliveryTotal = 0;
+      var profitTotal = 0;
+      var totalCount = 0;
+      var lines = [];
+
+      for (var i = 0; i < cart.length; i++) {
+        var cItem = cart[i];
+        var prod = null;
+        for (var j = 0; j < products.length; j++) {
+          if (Number(products[j].id) === Number(cItem.productId)) {
+            prod = products[j];
+            break;
+          }
+        }
+        if (!prod) continue;
+        var qty = Math.max(1, Number(cItem.qty || 1));
+        var base = Number(prod.basePrice || 0);
+        var del = Number(prod.deliveryFee || 200);
+        var sell = base + margin;
+
+        subtotal += sell * qty;
+        deliveryTotal += del * qty;
+        profitTotal += margin * qty;
+        totalCount += qty;
+        lines.push((prod.name || "Item") + " x" + qty);
+      }
+
+      return {
+        subtotal: subtotal,
+        deliveryTotal: deliveryTotal,
+        profitTotal: profitTotal,
+        grandTotal: subtotal + deliveryTotal,
+        totalCount: totalCount,
+        summaryText: lines.join(", ")
+      };
+    }
+
+    function refreshCartBar() {
+      var totals = computeCartTotals();
+      var topCnt = document.getElementById("top-cart-count");
+      var botCnt = document.getElementById("cart-count");
+      var botTot = document.getElementById("cart-total");
+      var ordCnt = document.getElementById("order-count");
+
+      if (topCnt) topCnt.textContent = String(totals.totalCount);
+      if (botCnt) botCnt.textContent = String(totals.totalCount);
+      if (botTot) botTot.textContent = "PKR " + totals.grandTotal;
+      if (ordCnt) ordCnt.textContent = String(orders.length);
+    }
+
+    function renderCartView() {
+      var listEl = document.getElementById("cart-items-list");
+      var subEl = document.getElementById("cart-subtotal");
+      var delEl = document.getElementById("cart-delivery");
+      var profEl = document.getElementById("cart-profit");
+      var grandEl = document.getElementById("cart-grand-total");
+
+      var margin = getMargin();
+      var totals = computeCartTotals();
+
+      if (subEl) subEl.textContent = "PKR " + totals.subtotal;
+      if (delEl) delEl.textContent = "PKR " + totals.deliveryTotal;
+      if (profEl) profEl.textContent = "PKR " + totals.profitTotal;
+      if (grandEl) grandEl.textContent = "PKR " + totals.grandTotal;
+
+      if (!listEl) return;
+      if (!cart.length) {
+        listEl.innerHTML = '<div class="bg-white p-5 rounded-2xl border border-slate-200 text-xs text-slate-500">Aapka cart khali hai. Shop se items add karein.</div>';
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < cart.length; i++) {
+        var cItem = cart[i];
+        var prod = null;
+        for (var j = 0; j < products.length; j++) {
+          if (Number(products[j].id) === Number(cItem.productId)) {
+            prod = products[j];
+            break;
+          }
+        }
+        if (!prod) continue;
+        var qty = Math.max(1, Number(cItem.qty || 1));
+        var sell = Number(prod.basePrice || 0) + margin;
+        var del = Number(prod.deliveryFee || 200);
+        var lineSum = (sell + del) * qty;
+
+        html += '<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">';
+        html += '  <div class="space-y-0.5">';
+        html += '    <h3 class="text-sm font-bold text-slate-900">' + escHtml(prod.name) + "</h3>";
+        html += '    <p class="text-[11px] text-slate-500">Sell: PKR ' + sell + " + Delivery: PKR " + del + " | Profit/item: PKR " + margin + "</p>";
+        html += '    <p class="text-xs font-extrabold text-indigo-700">Item Total: PKR ' + lineSum + "</p>";
+        html += "  </div>";
+        html += '  <div class="flex items-center gap-2">';
+        html += '    <button type="button" onclick="changeCartQty(' + i + ', -1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold text-sm">-</button>';
+        html += '    <span class="w-7 text-center text-xs font-extrabold">' + qty + "</span>";
+        html += '    <button type="button" onclick="changeCartQty(' + i + ', 1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold text-sm">+</button>';
+        html += '    <button type="button" onclick="removeCartItem(' + i + ')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>';
+        html += "  </div>";
+        html += "</div>";
+      }
+      listEl.innerHTML = html;
+    }
+
+    function openCheckout() {
+      var st = document.getElementById("checkout-status");
+      var mod = document.getElementById("checkout-modal");
+      if (!cart.length) {
+        if (st) st.textContent = "Pehle cart mein kam se kam 1 item add karein.";
+      } else if (st) {
+        st.textContent = "";
+      }
+      if (mod) mod.className = "fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-30";
+    }
+
+    function closeCheckout() {
+      var mod = document.getElementById("checkout-modal");
+      if (mod) mod.className = "fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-30";
+    }
+
+    function sendOrder() {
+      var nameEl = document.getElementById("cust-name");
+      var phoneEl = document.getElementById("cust-phone");
+      var cityEl = document.getElementById("cust-city");
+      var customCityEl = document.getElementById("cust-city-custom");
+      var addrEl = document.getElementById("cust-address");
+      var stEl = document.getElementById("checkout-status");
+
+      var customer = trimStr(nameEl ? nameEl.value : "");
+      var phone = trimStr(phoneEl ? phoneEl.value : "");
+      var customCity = trimStr(customCityEl ? customCityEl.value : "");
+      var selectedCity = cityEl ? cityEl.value : "Pakistan";
+      var city = customCity || selectedCity;
+      var address = trimStr(addrEl ? addrEl.value : "");
+
+      if (!cart.length) {
+        if (stEl) stEl.textContent = "Cart khali hai.";
+        return;
+      }
+      if (!customer || !phone || !address) {
+        if (stEl) stEl.textContent = "Customer name, phone aur address zaroori hai.";
+        return;
+      }
+
+      var totals = computeCartTotals();
+      var code = "DC-" + Math.floor(100000 + Math.random() * 900000);
+      var newOrder = {
+        docName: "",
+        orderCode: code,
+        customer: customer,
+        phone: phone,
+        city: city,
+        address: address,
+        itemsSummary: totals.summaryText,
+        userEmail: currentEmail || "Guest",
+        items: totals.totalCount,
+        total: totals.grandTotal,
+        profit: totals.profitTotal,
+        status: "Pending"
+      };
+
+      orders.unshift(newOrder);
+      cart = [];
+      saveLocal();
+      refreshCartBar();
+      renderCartView();
+      renderOrders();
+
+      fetch(FIRESTORE_BASE + "/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            orderCode: { stringValue: newOrder.orderCode },
+            customer: { stringValue: newOrder.customer },
+            phone: { stringValue: newOrder.phone },
+            city: { stringValue: newOrder.city },
+            address: { stringValue: newOrder.address },
+            itemsSummary: { stringValue: newOrder.itemsSummary },
+            userEmail: { stringValue: newOrder.userEmail },
+            items: { integerValue: String(newOrder.items) },
+            total: { integerValue: String(newOrder.total) },
+            profit: { integerValue: String(newOrder.profit) },
+            status: { stringValue: newOrder.status }
+          }
+        })
+      })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(docRes) {
+        if (docRes && docRes.name) {
+          newOrder.docName = docRes.name;
+          saveLocal();
+        }
+      })
+      .catch(function() {});
+
+      if (nameEl) nameEl.value = "";
+      if (phoneEl) phoneEl.value = "";
+      if (customCityEl) customCityEl.value = "";
+      if (addrEl) addrEl.value = "";
+      if (stEl) stEl.textContent = "";
+      closeCheckout();
+      switchTab("orders");
+      var notice = document.getElementById("orders-notice");
+      if (notice) notice.textContent = "Order " + code + " place ho gaya!";
+    }
+    function parseOrderDoc(docObj) {
+      var f = (docObj && docObj.fields) ? docObj.fields : {};
+      function getStr(k, defVal) {
+        if (f[k] && typeof f[k].stringValue === "string") return f[k].stringValue;
+        return defVal;
+      }
+      function getNum(k, defVal) {
+        if (f[k] && f[k].integerValue !== undefined) return Number(f[k].integerValue);
+        if (f[k] && f[k].doubleValue !== undefined) return Number(f[k].doubleValue);
+        return defVal;
+      }
+      return {
+        docName: (docObj && docObj.name) ? docObj.name : "",
+        orderCode: getStr("orderCode", "DC-ORDER"),
+        customer: getStr("customer", "Customer"),
+        phone: getStr("phone", ""),
+        city: getStr("city", "Pakistan"),
+        address: getStr("address", ""),
+        itemsSummary: getStr("itemsSummary", ""),
+        userEmail: getStr("userEmail", "Guest"),
+        items: getNum("items", 1),
+        total: getNum("total", 0),
+        profit: getNum("profit", 0),
+        status: getStr("status", "Pending")
+      };
+    }
+
+    function parseProductDoc(docObj) {
+      var f = (docObj && docObj.fields) ? docObj.fields : {};
+      function getStr(k, defVal) {
+        if (f[k] && typeof f[k].stringValue === "string") return f[k].stringValue;
+        return defVal;
+      }
+      function getNum(k, defVal) {
+        if (f[k] && f[k].integerValue !== undefined) return Number(f[k].integerValue);
+        if (f[k] && f[k].doubleValue !== undefined) return Number(f[k].doubleValue);
+        return defVal;
+      }
+      return {
+        id: getNum("id", new Date().getTime()),
+        name: getStr("name", "Product"),
+        category: getStr("category", "General"),
+        image: getStr("image", ""),
+        basePrice: getNum("basePrice", 1000),
+        deliveryFee: getNum("deliveryFee", 200)
+      };
+    }
+
+    function syncCloudData() {
+      var notice = document.getElementById("orders-notice");
+      if (notice) notice.textContent = "Syncing with Firestore...";
+
+      fetch(FIRESTORE_BASE + "/orders")
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (data && data.documents && data.documents.length > 0) {
+            var list = [];
+            for (var i = data.documents.length - 1; i >= 0; i--) {
+              list.push(parseOrderDoc(data.documents[i]));
+            }
+            orders = list;
+            saveLocal();
+            refreshCartBar();
+            renderOrders();
+          }
+          if (notice) notice.textContent = "";
+        })
+        .catch(function() {
+          if (notice) notice.textContent = "";
+        });
+
+      fetch(FIRESTORE_BASE + "/products")
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (data && data.documents && data.documents.length > 0) {
+            var cloudProds = [];
+            for (var i = data.documents.length - 1; i >= 0; i--) {
+              cloudProds.push(parseProductDoc(data.documents[i]));
+            }
+            var merged = cloudProds.slice();
+            for (var j = 0; j < defaultProducts.length; j++) {
+              var exists = false;
+              for (var k = 0; k < merged.length; k++) {
+                if (Number(merged[k].id) === Number(defaultProducts[j].id)) {
+                  exists = true;
+                  break;
+                }
+              }
+              if (!exists) merged.push(defaultProducts[j]);
+            }
+            products = merged;
+            saveLocal();
+            renderProducts();
+          }
+        })
+        .catch(function() {});
+    }
+
+    function renderOrders() {
+      var box = document.getElementById("orders-list");
+      var profEl = document.getElementById("profit-summary");
+      var totalProf = 0;
+      for (var p = 0; p < orders.length; p++) {
+        totalProf += Number(orders[p].profit || 0);
+      }
+      if (profEl) profEl.textContent = "Total Reseller Profit: PKR " + totalProf;
+      if (!box) return;
+
+      if (!orders.length) {
+        box.innerHTML = '<div class="bg-white p-4 rounded-2xl border border-slate-200 text-xs text-slate-500">Abhi tak koi order place nahi hua.</div>';
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < orders.length; i++) {
+        var o = orders[i];
+        var badgeCls = o.status === "Delivered"
+          ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+          : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+
+        html += '<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">';
+        html += '  <div class="flex items-center justify-between gap-2">';
+        html += '    <strong class="text-xs text-slate-900">' + escHtml(o.orderCode) + " — " + escHtml(o.customer) + " (" + escHtml(o.city || "Pakistan") + ")</strong>";
+        html += '    <span class="' + badgeCls + '">' + escHtml(o.status) + "</span>";
+        html += '  </div>';
+        html += '  <p class="text-xs text-slate-600">' + escHtml(o.phone) + " | " + escHtml(o.address) + "</p>";
+        if (o.itemsSummary) {
+          html += '  <p class="text-[11px] text-slate-700 font-semibold">Items Detail: ' + escHtml(o.itemsSummary) + "</p>";
+        }
+        html += '  <p class="text-[11px] text-slate-500">Reseller: ' + escHtml(o.userEmail) + "</p>";
+        html += '  <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">';
+        html += '    <span>Qty: <b>' + Number(o.items) + "</b> | Total: <b>PKR " + Number(o.total) + '</b> | Profit: <b class="text-emerald-700">PKR ' + Number(o.profit) + "</b></span>";
+        html += '    <button type="button" onclick="markDelivered(' + i + ')" class="text-indigo-700 font-bold underline">Mark Delivered</button>';
+        html += '  </div>';
+        html += "</div>";
+      }
+      box.innerHTML = html;
+    }
+
+    function markDelivered(index) {
+      var ord = orders[index];
+      var notice = document.getElementById("orders-notice");
+      if (!ord) return;
+      ord.status = "Delivered";
+      saveLocal();
+      renderOrders();
+      if (notice) notice.textContent = ord.orderCode + " marked as Delivered.";
+      if (ord.docName) {
+        fetch("https://firestore.googleapis.com/v1/" + ord.docName + "?updateMask.fieldPaths=status", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fields: { status: { stringValue: "Delivered" } } })
+        }).catch(function() {});
+      }
+    }
+
+    function addProduct() {
+      var nameEl = document.getElementById("new-name");
+      var catEl = document.getElementById("new-category");
+      var imgEl = document.getElementById("new-image");
+      var baseEl = document.getElementById("new-base");
+      var delEl = document.getElementById("new-delivery");
+      var msgEl = document.getElementById("admin-msg");
+
+      var name = trimStr(nameEl ? nameEl.value : "");
+      var category = catEl ? catEl.value : "Electronics";
+      var image = trimStr(imgEl ? imgEl.value : "");
+      var basePrice = baseEl ? parseInt(baseEl.value, 10) : 0;
+      var deliveryFee = delEl ? (parseInt(delEl.value, 10) || 200) : 200;
+
+      if (!name || isNaN(basePrice) || basePrice <= 0) {
+        if (msgEl) msgEl.textContent = "Product name aur valid wholesale price dalein.";
+        return;
+      }
+
+      var newProd = {
+        id: new Date().getTime(),
+        name: name,
+        category: category,
+        image: image,
+        basePrice: basePrice,
+        deliveryFee: deliveryFee
+      };
+
+      products.unshift(newProd);
+      saveLocal();
+      renderProducts();
+
+      fetch(FIRESTORE_BASE + "/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            id: { integerValue: String(newProd.id) },
+            name: { stringValue: newProd.name },
+            category: { stringValue: newProd.category },
+            image: { stringValue: newProd.image },
+            basePrice: { integerValue: String(newProd.basePrice) },
+            deliveryFee: { integerValue: String(newProd.deliveryFee) }
+          }
+        })
+      }).catch(function() {});
+
+      if (nameEl) nameEl.value = "";
+      if (imgEl) imgEl.value = "";
+      if (baseEl) baseEl.value = "";
+      if (msgEl) msgEl.textContent = "Product catalog mein add ho gaya!";
+      switchTab("shop");
+    }
+
+    function switchTab(tab) {
+      var tabs = ["shop", "cart", "orders", "admin"];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var view = document.getElementById("view-" + t);
+        var btn = document.getElementById("tab-" + t);
+        if (view) {
+          view.className = (t === tab) ? "space-y-4" : "hidden space-y-4";
+        }
+        if (btn) {
+          btn.className = (t === tab)
+            ? "bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg"
+            : "bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1.5 rounded-lg";
+        }
+      }
+      if (tab === "cart") renderCartView();
+      if (tab === "orders") renderOrders();
+    }
+
+    var orderFilterStatus = "All";
+    var orderSearchQuery = "";
+
+    var extraPakistaniTowns = [
+      "Pallandri (AJK)", "Haveli / Kahuta (AJK)", "Neelum Valley (AJK)",
+      "Chakothi (AJK)", "Dadyal (AJK)", "Sehnsa (AJK)", "Murree", "Taxila",
+      "Chiniot", "Kamalia", "Jaranwala", "Gojra", "Burewala", "Pakpattan",
+      "Dipalpur", "Arifwala", "Hasilpur", "Khanpur", "Sadiqabad", "Taunsa",
+      "Kot Addu", "Muzaffarabad Cantt", "Mirpur New City", "Bhimber Town",
+      "Ghotki", "Khairpur Mirs", "Umerkot", "Sanghar", "Matiari", "Tando Allahyar",
+      "Tando Muhammad Khan", "Jamshoro", "Kotri", "Rohri", "Shikarpur",
+      "Kashmore", "Kambar", "Shahdadkot", "Turbat City", "Panjgur", "Pasni",
+      "Ormara", "Kalat", "Mastung", "Sibi", "Loralai", "Dera Murad Jamali",
+      "Timergara", "Dir", "Batkhela", "Shangla", "Buner", "Tank", "Lakki Marwat",
+      "Hangu", "Parachinar", "Chilas", "Ghizer", "Astore", "Kharmang"
+    ];
+
+    function appendExtraCities() {
+      var sel = document.getElementById("cust-city");
+      if (!sel) return;
+      for (var i = 0; i < extraPakistaniTowns.length; i++) {
+        var town = extraPakistaniTowns[i];
+        var exists = false;
+        for (var j = 0; j < sel.options.length; j++) {
+          if (sel.options[j].value === town) {
+            exists = true;
+            break;
+          }
+        }
+        if (!exists) {
+          var opt = document.createElement("option");
+          opt.value = town;
+          opt.textContent = town;
+          sel.appendChild(opt);
+        }
+      }
+    }
+
+    function setOrderFilter(statusVal) {
+      orderFilterStatus = statusVal || "All";
+      renderOrders();
+    }
+
+    function setOrderSearch(val) {
+      orderSearchQuery = trimStr(val || "").toLowerCase();
+      renderOrders();
+    }
+
+    function deleteOrderItem(index) {
+      var ord = orders[index];
+      var notice = document.getElementById("orders-notice");
+      if (!ord) return;
+      orders.splice(index, 1);
+      saveLocal();
+      refreshCartBar();
+      renderOrders();
+      if (notice) notice.textContent = (ord.orderCode || "Order") + " list se hata diya gaya.";
+      if (ord.docName) {
+        fetch("https://firestore.googleapis.com/v1/" + ord.docName, {
+          method: "DELETE"
+        }).catch(function() {});
+      }
+    }
+
+    function copyOrderReceipt(index) {
+      var o = orders[index];
+      var notice = document.getElementById("orders-notice");
+      if (!o) return;
+
+      var summary =
+        "DesiCart Pro Order Receipt\n" +
+        "Order ID: " + (o.orderCode || "") + "\n" +
+        "Customer: " + (o.customer || "") + "\n" +
+        "Phone: " + (o.phone || "") + "\n" +
+        "City: " + (o.city || "Pakistan") + "\n" +
+        "Address: " + (o.address || "") + "\n" +
+        (o.itemsSummary ? ("Items: " + o.itemsSummary + "\n") : "") +
+        "Total COD: PKR " + Number(o.total || 0) + "\n" +
+        "Status: " + (o.status || "Pending");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(function() {
+          if (notice) notice.textContent = (o.orderCode || "Order") + " receipt copy ho gayi!";
+        }).catch(function() {
+          if (notice) notice.textContent = summary;
+        });
+      } else if (notice) {
+        notice.textContent = summary;
+      }
+    }
+
+    renderOrders = function() {
+      var box = document.getElementById("orders-list");
+      var profEl = document.getElementById("profit-summary");
+      var totalProf = 0;
+      for (var p = 0; p < orders.length; p++) {
+        totalProf += Number(orders[p].profit || 0);
+      }
+      if (profEl) profEl.textContent = "Total Reseller Profit: PKR " + totalProf;
+      if (!box) return;
+
+      var filterHtml = '<div class="flex flex-wrap gap-2 pb-1">';
+      var filterModes = ["All", "Pending", "Delivered"];
+      for (var m = 0; m < filterModes.length; m++) {
+        var modeName = filterModes[m];
+        var isSel = orderFilterStatus === modeName;
+        var fCls = isSel
+          ? "px-3 py-1 rounded-lg text-xs font-bold bg-indigo-700 text-white"
+          : "px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700";
+        filterHtml += '<button type="button" onclick="setOrderFilter(\'' + modeName + '\')" class="' + fCls + '">' + modeName + "</button>";
+      }
+      filterHtml += "</div>";
+
+      var searchHtml =
+        '<div id="dc-order-search-wrap" class="mb-2">' +
+        '  <input type="text" value="' + escHtml(orderSearchQuery) + '" ' +
+        '    oninput="setOrderSearch(this.value)" ' +
+        '    placeholder="Search order by code, customer name, phone, ya shehar (Muzaffarabad, Lahore, Karachi)..." ' +
+        '    class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />' +
+        "</div>";
+
+      var visibleOrders = [];
+      for (var k = 0; k < orders.length; k++) {
+        var item = orders[k];
+        var matchStatus = (orderFilterStatus === "All") || (item.status === orderFilterStatus);
+        var hay = (
+          String(item.orderCode || "") + " " +
+          String(item.customer || "") + " " +
+          String(item.phone || "") + " " +
+          String(item.city || "") + " " +
+          String(item.address || "") + " " +
+          String(item.itemsSummary || "")
+        ).toLowerCase();
+        var matchSearch = !orderSearchQuery || hay.indexOf(orderSearchQuery) !== -1;
+        if (matchStatus && matchSearch) {
+          visibleOrders.push({ data: item, realIndex: k });
+        }
+      }
+
+      if (!visibleOrders.length) {
+        box.innerHTML = filterHtml + searchHtml + '<div class="bg-white p-4 rounded-2xl border border-slate-200 text-xs text-slate-500">Koi order nahi mila.</div>';
+        return;
+      }
+
+      var html = filterHtml + searchHtml;
+      for (var i = 0; i < visibleOrders.length; i++) {
+        var wrap = visibleOrders[i];
+        var o = wrap.data;
+        var idx = wrap.realIndex;
+        var badgeCls = o.status === "Delivered"
+          ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+          : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+
+        html += '<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">';
+        html += '  <div class="flex items-center justify-between gap-2">';
+        html += '    <strong class="text-xs text-slate-900">' + escHtml(o.orderCode) + " — " + escHtml(o.customer) + " (" + escHtml(o.city || "Pakistan") + ")</strong>";
+        html += '    <span class="' + badgeCls + '">' + escHtml(o.status) + "</span>";
+        html += '  </div>';
+        html += '  <p class="text-xs text-slate-600">' + escHtml(o.phone) + " | " + escHtml(o.address) + "</p>";
+        if (o.itemsSummary) {
+          html += '  <p class="text-[11px] text-slate-700 font-semibold">Items Detail: ' + escHtml(o.itemsSummary) + "</p>";
+        }
+        html += '  <p class="text-[11px] text-slate-500">Reseller: ' + escHtml(o.userEmail) + "</p>";
+        html += '  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">';
+        html += '    <span>Qty: <b>' + Number(o.items) + "</b> | Total: <b>PKR " + Number(o.total) + '</b> | Profit: <b class="text-emerald-700">PKR ' + Number(o.profit) + "</b></span>";
+        html += '    <div class="flex items-center gap-3">';
+        html += '      <button type="button" onclick="markDelivered(' + idx + ')" class="text-indigo-700 font-bold underline">Mark Delivered</button>';
+        html += '      <button type="button" onclick="copyOrderReceipt(' + idx + ')" class="text-emerald-700 font-bold underline">Copy Slip</button>';
+        html += '      <button type="button" onclick="deleteOrderItem(' + idx + ')" class="text-rose-600 font-bold underline">Remove</button>';
+        html += '    </div>';
+        html += '  </div>';
+        html += "</div>";
+      }
+      box.innerHTML = html;
+    };
+
+    function renderResellerSummaryBar() {
+      var shopSec = document.getElementById("view-shop");
+      if (!shopSec) return;
+      var barId = "dc-reseller-stats-bar";
+      var oldBar = document.getElementById(barId);
+      if (oldBar) oldBar.remove();
+
+      var pendingCount = 0;
+      var deliveredCount = 0;
+      var earnedProfit = 0;
+      for (var i = 0; i < orders.length; i++) {
+        if (orders[i].status === "Delivered") {
+          deliveredCount += 1;
+        } else {
+          pendingCount += 1;
+        }
+        earnedProfit += Number(orders[i].profit || 0);
+      }
+
+      var statsDiv = document.createElement("div");
+      statsDiv.id = barId;
+      statsDiv.className = "grid grid-cols-2 sm:grid-cols-4 gap-2.5";
+      statsDiv.innerHTML =
+        '<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">' +
+        '  <span class="text-[10px] font-bold text-slate-400 uppercase block">Total Orders</span>' +
+        '  <strong class="text-sm font-extrabold text-slate-900">' + orders.length + "</strong>" +
+        "</div>" +
+        '<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">' +
+        '  <span class="text-[10px] font-bold text-amber-600 uppercase block">Pending</span>' +
+        '  <strong class="text-sm font-extrabold text-amber-700">' + pendingCount + "</strong>" +
+        "</div>" +
+        '<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">' +
+        '  <span class="text-[10px] font-bold text-emerald-600 uppercase block">Delivered</span>' +
+        '  <strong class="text-sm font-extrabold text-emerald-700">' + deliveredCount + "</strong>" +
+        "</div>" +
+        '<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">' +
+        '  <span class="text-[10px] font-bold text-indigo-600 uppercase block">Est. Profit</span>' +
+        '  <strong class="text-sm font-extrabold text-indigo-700">PKR ' + earnedProfit + "</strong>" +
+        "</div>";
+
+      var prodList = document.getElementById("product-list");
+      if (prodList && prodList.parentNode === shopSec) {
+        shopSec.insertBefore(statsDiv, prodList);
+      } else {
+        shopSec.appendChild(statsDiv);
+      }
+    }
+
+    function selectPopularDeal(keyword) {
+      var inp = document.getElementById("search-input");
+      if (inp) inp.value = String(keyword || "");
+      selectedCategory = "All";
+      renderCategories();
+      renderProducts();
+      switchTab("shop");
+    }
+
+    function renderQuickDealsStrip() {
+      var shopSec = document.getElementById("view-shop");
+      if (!shopSec) return;
+      var stripId = "dc-quick-deals-strip";
+      var oldStrip = document.getElementById(stripId);
+      if (oldStrip) oldStrip.remove();
+            var deals = [
+        { label: "Trending Earbuds", query: "Earbuds" },
+        { label: "Winter Hoodies", query: "Hoodie" },
+        { label: "Kitchen Blenders", query: "Blender" },
+        { label: "Study Lamps", query: "Lamp" },
+        { label: "Skin Care", query: "Serum" },
+        { label: "Shoes & Sneakers", query: "Sneakers" }
+      ];
+
+      var html = '<div class="flex items-center justify-between gap-2 mb-2">';
+      html += '  <span class="text-xs font-extrabold text-slate-800">Amazon Style Quick Deals</span>';
+      html += '  <span class="text-[10px] font-bold text-indigo-700">Tap to Filter</span>';
+      html += "</div>";
+      html += '<div class="flex flex-wrap gap-2">';
+      for (var i = 0; i < deals.length; i++) {
+        var d = deals[i];
+        html += '<button type="button" onclick="selectPopularDeal(\'' + escHtml(d.query) + '\')" ';
+        html += 'class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 text-[11px] font-bold">';
+        html += escHtml(d.label) + "</button>";
+      }
+      html += "</div>";
+
+      var stripDiv = document.createElement("div");
+      stripDiv.id = stripId;
+      stripDiv.className = "bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm";
+      stripDiv.innerHTML = html;
+
+      var statsBar = document.getElementById("dc-reseller-stats-bar");
+      if (statsBar && statsBar.nextSibling) {
+        shopSec.insertBefore(stripDiv, statsBar.nextSibling);
+      } else {
+        shopSec.appendChild(stripDiv);
+      }
+    }
+
+    function restoreDefaultCatalog() {
+      products = defaultProducts.slice();
+      saveLocal();
+      renderProducts();
+      var msgEl = document.getElementById("admin-msg");
+      if (msgEl) msgEl.textContent = "Default wholesale catalog restore ho gaya.";
+    }
+
+    function addRestoreButtonToAdmin() {
+      var adminSec = document.getElementById("view-admin");
+      if (!adminSec) return;
+      var card = adminSec.firstElementChild;
+      if (!card || document.getElementById("dc-restore-catalog-btn")) return;
+
+      var btn = document.createElement("button");
+      btn.id = "dc-restore-catalog-btn";
+      btn.type = "button";
+      btn.onclick = restoreDefaultCatalog;
+      btn.className = "w-full bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-xl text-xs";
+      btn.textContent = "Restore Default Products";
+      card.appendChild(btn);
+    }
+
+    function renderPakistanFooterNote() {
+      var mainEl = document.querySelector("main");
+      if (!mainEl || document.getElementById("dc-pk-footer")) return;
+
+      var foot = document.createElement("div");
+      foot.id = "dc-pk-footer";
+      foot.className = "bg-white p-4 rounded-2xl border border-slate-200 text-center space-y-1";
+      foot.innerHTML =
+        '<p class="text-xs font-extrabold text-slate-800">DesiCart Pro — Nationwide Pakistan Reseller Network</p>' +
+        '<p class="text-[11px] text-slate-500">AJK (Muzaffarabad, Mirpur, Rawalakot, Kotli, Bagh, Bhimber), Punjab, Sindh, KPK, Balochistan &amp; Gilgit-Baltistan</p>';
+      mainEl.appendChild(foot);
+    }
+
+    var origRefreshCartBar = refreshCartBar;
+    refreshCartBar = function() {
+      origRefreshCartBar();
+      renderResellerSummaryBar();
+    };
+
+    populateCities();
+    appendExtraCities();
+    refreshHeader();
+    renderCategories();
+    renderProducts();
+    renderCartView();
+    renderOrders();
+    refreshCartBar();
+    renderQuickDealsStrip();
+    addRestoreButtonToAdmin();
+    renderPakistanFooterNote();
+    syncCloudData();
+  </script>
+</body>
+</html> 
